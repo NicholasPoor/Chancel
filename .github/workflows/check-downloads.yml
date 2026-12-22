@@ -24,10 +24,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - name: Download and compare fingerprints
         run: |
-          $tag = if ($env:TAG) { @($env:TAG) } else { @() }
-          gh release download @tag --dir dl --pattern '*Windows-Setup.exe' --pattern 'SHA256SUMS.txt'
+          $ProgressPreference = 'SilentlyContinue'
+          $h = @{ Authorization = "Bearer $env:GH_TOKEN" }
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases"
+          $rel = Invoke-RestMethod -Headers $h -Uri $(if ($env:TAG) { "$api/tags/$env:TAG" } else { "$api/latest" })
+          New-Item -ItemType Directory -Force dl | Out-Null
+          foreach ($a in $rel.assets | Where-Object { $_.name -like '*Windows-Setup.exe' -or $_.name -eq 'SHA256SUMS.txt' }) {
+            Invoke-WebRequest -Headers ($h + @{ Accept = 'application/octet-stream' }) -Uri $a.url -OutFile "dl/$($a.name)"
+          }
           $f = Get-Item dl/*Windows-Setup.exe
           $sum = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
           if (-not (Select-String -Path dl/SHA256SUMS.txt -Pattern "$sum  $($f.Name)" -SimpleMatch -Quiet)) { throw "fingerprint does not match: $sum" }
@@ -74,6 +82,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - name: Download and compare fingerprints
         run: |
           gh release download ${TAG:+"$TAG"} --dir dl --pattern "*Mac-${{ matrix.file }}.zip" --pattern SHA256SUMS.txt
