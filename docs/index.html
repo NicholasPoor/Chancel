@@ -194,7 +194,7 @@ footer .links { flex-wrap: wrap; }
     <div>
       <p class="phone" id="phone" hidden>Chancel runs on Windows and Mac computers. Open this page on the computer you’ll use at church to download it.</p>
       <ul class="get">
-        <li data-os="win"><div><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Windows-Setup.exe" data-help="windows">Download <span>119 MB</span></a></li>
+        <li data-os="win"><div><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Windows-Setup.zip" data-help="windows">Download <span>119 MB</span></a></li>
         <li data-os="mac"><div><h3>Mac with an Apple chip</h3><p>M1 or later, macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Mac-Apple-Silicon.zip" data-help="mac">Download <span>125 MB</span></a></li>
         <li data-os="mac"><div><h3>Mac with an Intel chip</h3><p>macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Mac-Intel.zip" data-help="mac">Download <span>131 MB</span></a></li>
       </ul>
@@ -205,13 +205,13 @@ footer .links { flex-wrap: wrap; }
 <section id="install" class="warm">
   <div class="in">
     <h2>The first time you open it</h2>
-    <p class="wide">Your computer will show a warning, because Chancel isn’t registered with Microsoft or Apple yet. Go past it only if you downloaded Chancel from this page.</p>
+    <p class="wide">Your computer will show a warning, because Chancel isn’t registered with Microsoft or Apple yet. Your browser may warn you about the download too. Go past these only if you downloaded Chancel from this page.</p>
     <div class="cols">
       <div id="windows">
         <h3>On Windows</h3>
         <ol>
-          <li>Open the file you downloaded, <b>Chancel-1.0.1-Windows-Setup.exe</b>.</li>
-          <li>If you see “Windows protected your PC”, choose <b>More info</b>, then <b>Run anyway</b>.</li>
+          <li>Right-click the zip file you downloaded, choose <b>Extract All</b>, then <b>Extract</b>.</li>
+          <li>Open the installer inside. If you see “Windows protected your PC”, choose <b>More info</b>, then <b>Run anyway</b>.</li>
           <li>Follow the installer. It doesn’t ask for an administrator password.</li>
         </ol>
         <p class="note">Some Windows 11 computers have Smart App Control switched on. It only allows registered apps, so Chancel can’t be installed on those yet.</p>
@@ -277,11 +277,11 @@ footer .links { flex-wrap: wrap; }
         <summary>Check that your download is the real one</summary>
         <p>Each file has its own fingerprint. If yours matches, nobody has changed it.</p>
         <div class="sums">
-          <div><b>Chancel-1.0.1-Windows-Setup.exe</b><code>3297f071e1e41e13b9b79d23eb098a2e56a079f2cfd5980bafb0f84af1b8fcda</code></div>
+          <div><b>Chancel-1.0.1-Windows-Setup.exe, inside the Windows zip</b><code>3297f071e1e41e13b9b79d23eb098a2e56a079f2cfd5980bafb0f84af1b8fcda</code></div>
           <div><b>Chancel-1.0.1-Mac-Apple-Silicon.zip</b><code>43f676b3514cb578939c3de9229de1e7024d1d7ea78d560850ff5ad62abbf70c</code></div>
           <div><b>Chancel-1.0.1-Mac-Intel.zip</b><code>c99c0243faf1c0f76ae1433bde9d45ed3b631457d14c32f77cdb461a72151ee8</code></div>
         </div>
-        <p>On Windows, open Command Prompt in your Downloads folder and type:<br><code>certutil -hashfile Chancel-1.0.1-Windows-Setup.exe SHA256</code></p>
+        <p>On Windows, open the extracted folder, type <code>cmd</code> in its address bar and press Enter. Then type:<br><code>certutil -hashfile Chancel-1.0.1-Windows-Setup.exe SHA256</code></p>
         <p>On a Mac, open Terminal and type this, with a space at the end. Then drag the zip file in and press Return:<br><code>shasum -a 256 </code></p>
       </details>
       <div class="try">

@@ -10,7 +10,7 @@ Run your church's big screen from your laptop. Chancel puts lyrics, Bible verses
 
 | Your computer | File |
 | --- | --- |
-| Windows 10 or 11, 64-bit | [Chancel-1.0.1-Windows-Setup.exe](https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Windows-Setup.exe) |
+| Windows 10 or 11, 64-bit | [Chancel-1.0.1-Windows-Setup.zip](https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Windows-Setup.zip) |
 | Mac with an Apple chip (M1 or later), macOS 13 or later | [Chancel-1.0.1-Mac-Apple-Silicon.zip](https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Mac-Apple-Silicon.zip) |
 | Mac with an Intel chip, macOS 13 or later | [Chancel-1.0.1-Mac-Intel.zip](https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Mac-Intel.zip) |
 
@@ -18,14 +18,14 @@ Run your church's big screen from your laptop. Chancel puts lyrics, Bible verses
 
 Your computer will show a warning, because Chancel isn't registered with Microsoft or Apple yet.
 
-- **Windows:** if you see "Windows protected your PC", choose **More info**, then **Run anyway**. Computers with Smart App Control switched on can't install it yet.
+- **Windows:** right-click the zip, choose **Extract All**, and open the installer inside. If you see "Windows protected your PC", choose **More info**, then **Run anyway**. Computers with Smart App Control switched on can't install it yet.
 - **Mac:** drag Chancel into Applications and open it. When your Mac says it can't check the app, choose **Done** or **Cancel**. Then go to **System Settings > Privacy & Security** and choose **Open Anyway**.
 
 ## Good to know
 
 - This is the first public release. Run through a whole service on your own computer and projector before you rely on it.
 - Your songs and media stay on your computer: in `%APPDATA%\Chancel` on Windows, and `~/Library/Application Support/Chancel` on a Mac. Uninstalling leaves them alone.
-- To check a download, compare its SHA-256 fingerprint with `SHA256SUMS.txt` on the [releases page](https://github.com/NicholasPoor/Chancel/releases).
+- To check a download, compare its SHA-256 fingerprint with `SHA256SUMS.txt` on the [releases page](https://github.com/NicholasPoor/Chancel/releases). For Windows, check the installer inside the zip.
 - Fonts, Bible texts and other open work inside the app are listed in [docs/credits.txt](docs/credits.txt).
 
 This repository holds the download page, the released files, and an automatic check that installs each download on real Windows and Mac computers and uses it.

@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag: { description: 'Release to check, for example v1.0.1 (empty means the latest)', required: false }
+      systems: { description: 'Computers to use', type: choice, options: [all, windows, mac], default: all }
 permissions:
   contents: read
 jobs:
@@ -18,15 +19,16 @@ jobs:
       - name: Check that the release holds the four files and nothing else
         run: |
           names=$(gh release view ${TAG:+"$TAG"} --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); bad=0
-          for want in '-Windows-Setup.exe' '-Mac-Apple-Silicon.zip' '-Mac-Intel.zip' 'SHA256SUMS.txt'; do
+          for want in '-Windows-Setup.zip' '-Mac-Apple-Silicon.zip' '-Mac-Intel.zip' 'SHA256SUMS.txt'; do
             n=$(echo "$names" | grep -c -- "$want\$" || true)
             if [ "$n" != 1 ]; then echo "::error title=Release files::Expected one file ending in $want, found $n."; bad=1; fi
           done
-          extra=$(echo "$names" | grep -vE -- '(-Windows-Setup\.exe|-Mac-Apple-Silicon\.zip|-Mac-Intel\.zip|^SHA256SUMS\.txt)$' | paste -sd ' ' - || true)
+          extra=$(echo "$names" | grep -vE -- '(-Windows-Setup\.zip|-Mac-Apple-Silicon\.zip|-Mac-Intel\.zip|^SHA256SUMS\.txt)$' | paste -sd ' ' - || true)
           if [ -n "$extra" ]; then echo "::error title=Release files::These should not be in the release: $extra"; bad=1; fi
           exit $bad
   windows:
     needs: files
+    if: inputs.systems != 'mac'
     strategy:
       fail-fast: false
       matrix:
@@ -50,10 +52,11 @@ jobs:
           $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases"
           $rel = Invoke-RestMethod -Headers $h -Uri $(if ($env:TAG) { "$api/tags/$env:TAG" } else { "$api/latest" })
           New-Item -ItemType Directory -Force dl | Out-Null
-          foreach ($a in $rel.assets | Where-Object { $_.name -like '*Windows-Setup.exe' -or $_.name -eq 'SHA256SUMS.txt' }) {
+          foreach ($a in $rel.assets | Where-Object { $_.name -like '*-Windows-Setup.zip' -or $_.name -eq 'SHA256SUMS.txt' }) {
             Invoke-WebRequest -Headers ($h + @{ Accept = 'application/octet-stream' }) -Uri $a.url -OutFile "dl/$($a.name)"
           }
-          $f = Get-Item dl/*Windows-Setup.exe
+          Expand-Archive (Get-Item dl/*-Windows-Setup.zip) -DestinationPath dl
+          $f = Get-Item dl/*-Windows-Setup.exe
           $sum = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
           if (-not (Select-String -Path dl/SHA256SUMS.txt -Pattern "$sum  $($f.Name)" -SimpleMatch -Quiet)) { throw "fingerprint does not match: $sum" }
           "SETUP=$($f.FullName)" >> $env:GITHUB_ENV
@@ -87,6 +90,7 @@ jobs:
           Write-Output "::notice title=$env:CHECK_NAME, uninstall::PASS program removed, song library kept"
   mac:
     needs: files
+    if: inputs.systems != 'windows'
     strategy:
       fail-fast: false
       matrix:
