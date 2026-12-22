@@ -1,0 +1,92 @@
+# Installs the released downloads on real Windows and Mac computers, opens the app and uses it.
+# Runs by itself when a release is published, or by hand: Actions > Check the downloads > Run workflow.
+name: Check the downloads
+on:
+  release: { types: [published] }
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'Release to check, for example v1.0.1 (empty means the latest)', required: false }
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows 11, os: windows-11-arm }
+          - { name: Windows Server 2025, os: windows-2025 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults: { run: { shell: pwsh } }
+    env: { GH_TOKEN: '${{ github.token }}', CHECK_NAME: '${{ matrix.name }}', TAG: '${{ github.event.release.tag_name || inputs.tag }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Download and compare fingerprints
+        run: |
+          $tag = if ($env:TAG) { @($env:TAG) } else { @() }
+          gh release download @tag --dir dl --pattern '*Windows-Setup.exe' --pattern 'SHA256SUMS.txt'
+          $f = Get-Item dl/*Windows-Setup.exe
+          $sum = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+          if (-not (Select-String -Path dl/SHA256SUMS.txt -Pattern "$sum  $($f.Name)" -SimpleMatch -Quiet)) { throw "fingerprint does not match: $sum" }
+          "SETUP=$($f.FullName)" >> $env:GITHUB_ENV
+      - name: Microsoft Defender scan
+        continue-on-error: true
+        run: |
+          $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+          & $mp -SignatureUpdate | Select-Object -Last 2
+          $o = & $mp -Scan -ScanType 3 -File $env:SETUP -DisableRemediation 2>&1 | Out-String
+          Write-Output $o
+          Write-Output "::notice title=$env:CHECK_NAME, Microsoft Defender::exit $LASTEXITCODE, $(($o -replace '\s+', ' ').Trim())"
+      - name: Install without administrator rights
+        run: |
+          Start-Process -Wait $env:SETUP '/S'
+          $exe = "$env:LOCALAPPDATA\Programs\Chancel\Chancel.exe"
+          if (-not (Test-Path $exe)) { throw 'Chancel.exe was not installed' }
+          if (-not (Test-Path ([Environment]::GetFolderPath('Desktop') + '\Chancel.lnk'))) { throw 'no desktop shortcut' }
+          "EXE=$exe" >> $env:GITHUB_ENV
+      - name: Open it and use it
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1.63.0 | Select-Object -Last 1
+          node checks/open-app.mjs $env:EXE checks/clip.mp4
+          exit $LASTEXITCODE
+      - name: Uninstall, keeping the song library
+        run: |
+          Start-Process -Wait "$env:LOCALAPPDATA\Programs\Chancel\Uninstall Chancel.exe" '/S'
+          for ($i = 0; $i -lt 40 -and (Test-Path $env:EXE); $i++) { Start-Sleep -Milliseconds 500 }
+          Start-Sleep 2
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Chancel") { throw "left behind: $((Get-ChildItem -Recurse "$env:LOCALAPPDATA\Programs\Chancel").Name -join ', ')" }
+          if (-not (Test-Path "$env:APPDATA\Chancel\library.json")) { throw 'the song library was removed' }
+          Write-Output "::notice title=$env:CHECK_NAME, uninstall::PASS program removed, song library kept"
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Mac with Apple chip, os: macos-latest, file: Apple-Silicon }
+          - { name: Mac with Intel chip, os: macos-15-intel, file: Intel }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}', CHECK_NAME: '${{ matrix.name }}', TAG: '${{ github.event.release.tag_name || inputs.tag }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Download and compare fingerprints
+        run: |
+          gh release download ${TAG:+"$TAG"} --dir dl --pattern "*Mac-${{ matrix.file }}.zip" --pattern SHA256SUMS.txt
+          cd dl && grep "Mac-${{ matrix.file }}.zip" SHA256SUMS.txt | shasum -a 256 -c -
+      - name: Unpack it and check the signature with Apple's own tool
+        run: |
+          mkdir app && ditto -x -k dl/*.zip app
+          if out=$(codesign --verify --deep --strict --verbose=2 app/Chancel.app 2>&1); then r=notice; else r=error; fi
+          gate=$(spctl --assess --type execute -vv app/Chancel.app 2>&1 || true)
+          echo "$out"; echo "$gate"
+          echo "::$r title=$CHECK_NAME, signature::$(echo "$out" | tr '\n' ' ') | Gatekeeper: $(echo "$gate" | tr '\n' ' ')"
+          [ "$r" = notice ]
+      - name: Open it and use it
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1.63.0 | tail -1
+          node checks/open-app.mjs app/Chancel.app/Contents/MacOS/Chancel checks/clip.mp4
