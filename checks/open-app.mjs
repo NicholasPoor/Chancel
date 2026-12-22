@@ -33,6 +33,9 @@ try {
   await w.click('.mtile:has-text("clip") .main'); await w.waitForFunction(() => screen.video && screen.video.currentTime > .5, null, { timeout: 30000 }); ok('the video plays', true);
   const audPlays = await aud.waitForFunction(() => { const v = document.querySelector('#rxHost video'); return v && v.currentTime > .3; }, null, { timeout: 30000 }).then(() => true, () => false); ok('the video plays for the audience too', audPlays);
   await w.click('#btnBible'); await w.fill('#bibleQ', 'john 3:16'); await w.waitForSelector('.verse'); ok('Bible search works', (await w.$$('.verse')).length === 1); await w.keyboard.press('Escape');
+  /* With one screen, nothing may cover the controls: this once left someone stuck. */
+  const forced = await w.evaluate(async () => { const o = await desk.outputs(), mine = o.displays.find(d => d.operator); await desk.setOutput(mine.id, 'stage'); return (await desk.outputs()).displays.find(d => d.operator).role; }); ok('the stage display cannot cover the controls', forced === '', forced);
+  await w.click('#btnStage'); await w.waitForSelector('.overlay'); await wait(800); const button = await w.isVisible('.overlay .present-exit'); await w.click('.overlay .present-exit'); await wait(600); ok('the full-screen stage display has a button that closes it', button && !(await w.$('.overlay')));
   const online = await w.evaluate(async () => { try { await fetch('https://github.com/'); return true; } catch (e) { return false; } }); ok('the app cannot reach the internet', !online);
   await wait(1500); const lib1 = JSON.parse(fs.readFileSync(path.join(DATA, 'library.json'), 'utf8')); ok('the library is saved in the right folder', Object.keys(lib1.pres).length === 4 && Object.keys(lib1.media).length === 1 && fs.readdirSync(path.join(DATA, 'media')).length === 1);
   ok('no errors inside the app', w.errs.length === 0, w.errs.slice(0, 3)); ok('it closes properly', await close(s));
