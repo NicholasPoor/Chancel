@@ -1,0 +1,52 @@
+# Measures what a recording looks like on real computers, at different display scalings.
+# Run it by hand: Actions > Check the recording window > Run workflow.
+name: Check the recording window
+on:
+  workflow_dispatch:
+    inputs:
+      electron: { description: 'Electron version', default: '45.8.2' }
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows 11, os: windows-11-arm }
+          - { name: Windows Server 2025, os: windows-2025 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults: { run: { shell: pwsh } }
+    env: { CHECK_NAME: '${{ matrix.name }}', ELECTRON: '${{ inputs.electron }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Measure at 100, 125 and 150 percent
+        run: |
+          npm install --no-save --no-audit --no-fund "electron@$env:ELECTRON" | Select-Object -Last 1
+          $env:CHECK_OUT = "$pwd\measured.txt"; $bad = 0
+          foreach ($scale in '1', '1.25', '1.5') {
+            npx electron checks/recording-window "--force-device-scale-factor=$scale"
+            if ($LASTEXITCODE -ne 0) { $bad = 1 }
+          }
+          $text = if (Test-Path $env:CHECK_OUT) { (Get-Content $env:CHECK_OUT) -join '%0A' } else { 'nothing was measured' }
+          Write-Output "::notice title=$env:CHECK_NAME, measured::$text"
+          exit $bad
+  mac:
+    name: Mac with Intel chip
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    env: { CHECK_NAME: 'Mac with Intel chip', ELECTRON: '${{ inputs.electron }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Measure
+        run: |
+          npm install --no-save --no-audit --no-fund "electron@$ELECTRON" | tail -1
+          npx electron checks/recording-window
