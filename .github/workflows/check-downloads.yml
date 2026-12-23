@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       tag: { description: 'Release to check, for example v1.0.1 (empty means the latest)', required: false }
-      systems: { description: 'Computers to use', type: choice, options: [all, windows, mac], default: all }
+      systems: { description: 'Computers to use', type: choice, options: [all, windows, mac, apple], default: all }
+      apple: { description: 'Which kind of Apple-chip Mac to ask for', default: 'macos-latest' }
 permissions:
   contents: read
 jobs:
@@ -31,7 +32,7 @@ jobs:
           exit $bad
   windows:
     needs: files
-    if: inputs.systems != 'mac'
+    if: inputs.systems != 'mac' && inputs.systems != 'apple'
     strategy:
       fail-fast: false
       matrix:
@@ -99,11 +100,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: Mac with Apple chip, os: macos-latest, file: Apple-Silicon }
-          - { name: Mac with Intel chip, os: macos-15-intel, file: Intel }
+        # "apple" asks for the Apple-chip Mac alone, for when GitHub had none free the first time.
+        include: ${{ fromJSON(inputs.systems == 'apple' && '[{"name":"Mac with Apple chip","file":"Apple-Silicon"}]' || '[{"name":"Mac with Apple chip","file":"Apple-Silicon"},{"name":"Mac with Intel chip","file":"Intel"}]') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.file == 'Intel' && 'macos-15-intel' || inputs.apple || 'macos-latest' }}
     timeout-minutes: 15
     env: { GH_TOKEN: '${{ github.token }}', CHECK_NAME: '${{ matrix.name }}', TAG: '${{ github.event.release.tag_name || inputs.tag }}' }
     steps:
