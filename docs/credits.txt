@@ -7,6 +7,9 @@ World English Bible, public domain, from ebible.org. Data: world-english-bible (
 ELECTRON AND CHROMIUM
 Electron is used under the MIT License. Its license and the credits for Chromium are in LICENSE.electron.txt and LICENSES.chromium.html, in the same folder as this file.
 
+SONG AND PLAYLIST FILES FROM OTHER PROGRAMS
+These are read by Chancel's own code. The layout of newer ProPresenter files was worked out with the help of the notes published as ProPresenter7-Proto, Copyright (c) 2023 greyshirtguy, MIT License. ProPresenter is a trademark of Renewed Vision, which is not connected with Chancel.
+
 QR CODES
 qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, used under the MIT License:
 

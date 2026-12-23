@@ -188,15 +188,16 @@ footer .links { flex-wrap: wrap; }
   <div class="in two">
     <div>
       <h2>Download</h2>
-      <p>Version 1.0.1, 22 December 2026. Free to download, with no account to set up.</p>
+      <p>Version 1.1.0, 23 December 2026. Free to download, with no account to set up.</p>
       <p><b>Which Mac do I have?</b><br>Open the Apple menu and choose About This Mac. If you see M1, M2 or any later M number, pick the Apple chip. If you see Intel, pick Intel.</p>
+      <p><b>Already have Chancel?</b><br>Install the new version the same way. It replaces the old one and keeps your songs and settings. On a Mac, choose Replace when it asks.</p>
     </div>
     <div>
       <p class="phone" id="phone" hidden>Chancel runs on Windows and Mac computers. Open this page on the computer you’ll use at church to download it.</p>
       <ul class="get">
-        <li data-os="win"><div><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Windows-Setup.zip" data-help="windows">Download <span>119 MB</span></a></li>
-        <li data-os="mac"><div><h3>Mac with an Apple chip</h3><p>M1 or later, macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Mac-Apple-Silicon.zip" data-help="mac">Download <span>125 MB</span></a></li>
-        <li data-os="mac"><div><h3>Mac with an Intel chip</h3><p>macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.0.1/Chancel-1.0.1-Mac-Intel.zip" data-help="mac">Download <span>131 MB</span></a></li>
+        <li data-os="win"><div><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.0/Chancel-1.1.0-Windows-Setup.zip" data-help="windows">Download <span>119 MB</span></a></li>
+        <li data-os="mac"><div><h3>Mac with an Apple chip</h3><p>M1 or later, macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.0/Chancel-1.1.0-Mac-Apple-Silicon.zip" data-help="mac">Download <span>125 MB</span></a></li>
+        <li data-os="mac"><div><h3>Mac with an Intel chip</h3><p>macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.0/Chancel-1.1.0-Mac-Intel.zip" data-help="mac">Download <span>131 MB</span></a></li>
       </ul>
     </div>
   </div>
@@ -233,14 +234,17 @@ footer .links { flex-wrap: wrap; }
   <div class="in">
     <h2>One window to run the whole service</h2>
     <p class="wide">The service order is on the left, the slides are in the middle, and what the church sees is on the right.</p>
-    <img class="shot" src="img/app.webp" width="2220" height="1388" alt="The Chancel window. The song Amazing Grace is open as a grid of slides, with the first slide live. The service order, backgrounds and text settings sit around it." loading="lazy">
+    <img class="shot" src="img/app.webp" width="2220" height="1388" alt="The Chancel window. The song Amazing Grace is open as a grid of slides, with the first slide live. The service order, backgrounds and timers sit around it, and the picture the church sees is at the top right." loading="lazy">
     <dl class="has">
-      <div><dt>Songs</dt><dd>Paste the words and Chancel makes the slides. Reorder or repeat verses without copying slides, and keep more than one arrangement of a song. Import text, ChordPro and OpenLyrics files, or the words from a PowerPoint.</dd></div>
-      <div><dt>Bible</dt><dd>Type a reference and show it. The King James Version and the World English Bible are both built in.</dd></div>
+      <div><dt>Songs</dt><dd>Paste the words and Chancel makes the slides. Reorder or repeat verses without copying slides. Bring in songs and whole services from other worship software, PowerPoint, SongSelect and OpenLyrics files.</dd></div>
+      <div><dt>Bible</dt><dd>Type a reference and show it, in two versions side by side if you like. The King James Version and the World English Bible are built in, and you can add the NIV with a free key of your own.</dd></div>
       <div><dt>Backgrounds</dt><dd>Put words over your own videos, pictures or a camera, or use one of 16 moving backgrounds that come with it.</dd></div>
-      <div><dt>Stage display</dt><dd>A second view for the speaker and the band, with the next slide, notes, a clock and a timer.</dd></div>
-      <div><dt>Phone remote</dt><dd>Scan a code and change slides from anywhere in the room, over the Wi-Fi you already have.</dd></div>
-      <div><dt>Livestream words</dt><dd>Send just the words to OBS, with a see-through or green background.</dd></div>
+      <div><dt>Slide design</dt><dd>Place words, shapes, pictures and video anywhere on a slide, and bring them in one at a time.</dd></div>
+      <div><dt>Announcements and messages</dt><dd>Loop your announcements while the band sets up. Show a countdown, a name title or a note to a parent without touching the slides.</dd></div>
+      <div><dt>Stage displays</dt><dd>Give the speaker and the band their own view, laid out your way: the next slide, notes, chords, a clock and timers.</dd></div>
+      <div><dt>Livestream words</dt><dd>Show full slides in the room and only the words in OBS, at the same time.</dd></div>
+      <div><dt>Recording and timing</dt><dd>Record a screen with its sound. Let a song play itself along a timeline, or have things happen at a set time.</dd></div>
+      <div><dt>Phone and other controls</dt><dd>Scan a code and change slides from anywhere in the room, over the Wi-Fi you already have. MIDI gear, a Stream Deck or a lighting desk can do it too.</dd></div>
     </dl>
   </div>
 </section>
@@ -268,27 +272,28 @@ footer .links { flex-wrap: wrap; }
     </div>
     <div>
       <ul class="facts">
-        <li><b>It doesn’t use the internet.</b> There are no accounts, adverts or usage reports. It also can’t tell you about new versions, so look here for those.</li>
+        <li><b>It works without the internet.</b> There’s one exception, and it’s your choice: if you add a key for the NIV or another online Bible, Chancel asks that Bible service for the verses you look up, and for nothing else. There are no accounts, adverts or usage reports. It doesn’t look for new versions by itself; you’ll find them on this page.</li>
         <li><b>Your songs and media stay with you.</b> They’re kept in Chancel’s own folder on your computer, with older copies of your songs in case something goes wrong. Uninstalling leaves them alone.</li>
-        <li><b>Phones can connect only if you allow it.</b> The phone remote is off until you turn it on, and it needs a private link.</li>
+        <li><b>Phones and other computers can connect only if you allow it.</b> This is off until you turn it on, and it needs a private link.</li>
         <li><b>Each download was scanned for viruses.</b> ClamAV checked all three on 22 December 2026, and Microsoft Defender checked the Windows installer. Neither found anything.</li>
-        <li><b>Each download was tried on a real computer.</b> Before going public, version 1.0.1 was opened and used on Windows 11, and on Macs with Apple and Intel chips.</li>
+        <li><b>The downloads are tried on real computers.</b> Version 1.1.0 was opened and used on Windows 11 and on a Mac with an Intel chip. The same check on a Mac with an Apple chip is waiting for a free computer.</li>
       </ul>
       <details>
         <summary>Check that your download is the real one</summary>
         <p>Each file has its own fingerprint. If yours matches, nobody has changed it.</p>
         <div class="sums">
-          <div><b>Chancel-1.0.1-Windows-Setup.exe, inside the Windows zip</b><code>3297f071e1e41e13b9b79d23eb098a2e56a079f2cfd5980bafb0f84af1b8fcda</code></div>
-          <div><b>Chancel-1.0.1-Mac-Apple-Silicon.zip</b><code>43f676b3514cb578939c3de9229de1e7024d1d7ea78d560850ff5ad62abbf70c</code></div>
-          <div><b>Chancel-1.0.1-Mac-Intel.zip</b><code>c99c0243faf1c0f76ae1433bde9d45ed3b631457d14c32f77cdb461a72151ee8</code></div>
+          <div><b>Chancel-1.1.0-Windows-Setup.exe, inside the Windows zip</b><code>4b90cffd20af74846f726bb413e4d8577b11573233f0266a92e810f2aa4a3089</code></div>
+          <div><b>Chancel-1.1.0-Mac-Apple-Silicon.zip</b><code>d3f7f7ef19c03227cd5cb1ecae6bf4af34f7d1817cb2e93e3e7b6fe3a918182e</code></div>
+          <div><b>Chancel-1.1.0-Mac-Intel.zip</b><code>42ed8450d843ed4d24b47e817f8c9ee92b77955f4c01a16b425194d884e7720f</code></div>
         </div>
-        <p>On Windows, open the extracted folder, type <code>cmd</code> in its address bar and press Enter. Then type:<br><code>certutil -hashfile Chancel-1.0.1-Windows-Setup.exe SHA256</code></p>
+        <p>On Windows, open the extracted folder, type <code>cmd</code> in its address bar and press Enter. Then type:<br><code>certutil -hashfile Chancel-1.1.0-Windows-Setup.exe SHA256</code></p>
         <p>On a Mac, open Terminal and type this, with a space at the end. Then drag the zip file in and press Return:<br><code>shasum -a 256 </code></p>
       </details>
       <div class="try">
         <h3>Before your first service</h3>
-        <p>This is Chancel’s first public release. Set it up on the computer and projector you’ll use, and run through a whole service before you rely on it.</p>
-        <p>It doesn’t yet have NDI or SDI video output, SongSelect sign-in, recording, or more than one timer.</p>
+        <p>Chancel is new. Set it up on the computer and projector you’ll use, and run through a whole service before you rely on it.</p>
+        <p>It doesn’t have NDI or SDI video output, live streaming of its own, or sign-in for SongSelect and Planning Center.</p>
+        <p>In version 1.1.0, recordings made on Windows can come out smaller than full HD and slightly the wrong shape. The next version fixes this.</p>
       </div>
     </div>
   </div>
