@@ -1,0 +1,31 @@
+# Opens a small sample of the Mac download on a real Mac and photographs its window, in light and dark mode.
+# The sample holds an empty stand-in, not the app. Run it by hand: Actions > Check the Mac disk image > Run workflow.
+name: Check the Mac disk image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    name: Mac with Intel chip
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - name: Open it and look inside
+        run: |
+          hdiutil verify checks/disk-image/sample.dmg 2>&1 | tail -1
+          hdiutil attach checks/disk-image/sample.dmg | tail -1
+          v=/Volumes/Chancel; cp -R "$v/Chancel.app" "$RUNNER_TEMP/"
+          echo "::notice title=inside::$(ls -A $v | tr '\n' ' ')| Applications goes to $(readlink $v/Applications) | $(stat -f '%Sp' "$v/Chancel.app/Contents/MacOS/Chancel") | runs: $("$RUNNER_TEMP/Chancel.app/Contents/MacOS/Chancel") | $(hdiutil imageinfo checks/disk-image/sample.dmg | grep 'Format:' | head -1)"
+      - name: Photograph the window, light
+        run: |
+          open /Volumes/Chancel; sleep 6
+          screencapture -x -R230,170,680,480 light.png && sips -s format jpeg -s formatOptions 60 light.png --out light.jpg > /dev/null
+          base64 -i light.jpg | tr -d '\n' | fold -w 4000 | awk '{ printf "::notice title=light %02d::%s\n", NR, $0 }'
+      - name: Photograph the window, dark
+        run: |
+          defaults write -g AppleInterfaceStyle Dark; killall Finder; sleep 4; open /Volumes/Chancel; sleep 6
+          screencapture -x -R230,170,680,480 dark.png && sips -s format jpeg -s formatOptions 60 dark.png --out dark.jpg > /dev/null
+          base64 -i dark.jpg | tr -d '\n' | fold -w 4000 | awk '{ printf "::notice title=dark %02d::%s\n", NR, $0 }'
