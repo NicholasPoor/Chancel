@@ -22,10 +22,10 @@ jobs:
       - name: Photograph the window, light
         run: |
           open /Volumes/Chancel; sleep 6
-          screencapture -x -R230,170,680,480 light.png && sips -s format jpeg -s formatOptions 60 light.png --out light.jpg > /dev/null
+          screencapture -x -R230,466,680,444 light.png && sips -s format jpeg -s formatOptions 60 light.png --out light.jpg > /dev/null
           base64 -i light.jpg | tr -d '\n' | fold -w 4000 | awk '{ printf "::notice title=light %02d::%s\n", NR, $0 }'
       - name: Photograph the window, dark
         run: |
-          defaults write -g AppleInterfaceStyle Dark; killall Finder; sleep 4; open /Volumes/Chancel; sleep 6
-          screencapture -x -R230,170,680,480 dark.png && sips -s format jpeg -s formatOptions 60 dark.png --out dark.jpg > /dev/null
+          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'; sleep 3; open /Volumes/Chancel; sleep 4
+          screencapture -x -R230,466,680,444 dark.png && sips -s format jpeg -s formatOptions 60 dark.png --out dark.jpg > /dev/null
           base64 -i dark.jpg | tr -d '\n' | fold -w 4000 | awk '{ printf "::notice title=dark %02d::%s\n", NR, $0 }'
