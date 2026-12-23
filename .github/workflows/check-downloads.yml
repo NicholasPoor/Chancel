@@ -16,17 +16,17 @@ jobs:
     timeout-minutes: 5
     env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ github.event.release.tag_name || inputs.tag }}' }
     steps:
-      - name: Check that the release holds the four files and nothing else
+      - name: Check that the release holds the five files and nothing else
         run: |
           names=$(gh release view ${TAG:+"$TAG"} --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); bad=0
-          for want in '-Windows-Setup.zip' '-Mac-Apple-Silicon.zip' '-Mac-Intel.zip'; do
+          for want in '-Windows-Setup.exe' '-Windows-Setup.zip' '-Mac-Apple-Silicon.dmg' '-Mac-Intel.dmg'; do
             n=$(echo "$names" | grep -c -- "$want\$" || true)
             if [ "$n" != 1 ]; then echo "::error title=Release files::Expected one file ending in $want, found $n."; bad=1; fi
           done
           # A browser may rename the list of fingerprints, for example to SHA256SUMS.1.txt. What it says is checked below.
           n=$(echo "$names" | grep -cE -- '^SHA256SUMS[^/]*\.txt$' || true)
           if [ "$n" != 1 ]; then echo "::error title=Release files::Expected one SHA256SUMS file, found $n."; bad=1; fi
-          extra=$(echo "$names" | grep -vE -- '(-Windows-Setup\.zip|-Mac-Apple-Silicon\.zip|-Mac-Intel\.zip|^SHA256SUMS[^/]*\.txt)$' | paste -sd ' ' - || true)
+          extra=$(echo "$names" | grep -vE -- '(-Windows-Setup\.(exe|zip)|-Mac-(Apple-Silicon|Intel)\.dmg|^SHA256SUMS[^/]*\.txt)$' | paste -sd ' ' - || true)
           if [ -n "$extra" ]; then echo "::error title=Release files::These should not be in the release: $extra"; bad=1; fi
           exit $bad
   windows:
@@ -55,13 +55,14 @@ jobs:
           $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases"
           $rel = Invoke-RestMethod -Headers $h -Uri $(if ($env:TAG) { "$api/tags/$env:TAG" } else { "$api/latest" })
           New-Item -ItemType Directory -Force dl | Out-Null
-          foreach ($a in $rel.assets | Where-Object { $_.name -like '*-Windows-Setup.zip' -or $_.name -like 'SHA256SUMS*.txt' }) {
+          foreach ($a in $rel.assets | Where-Object { $_.name -like '*-Windows-Setup.*' -or $_.name -like 'SHA256SUMS*.txt' }) {
             $name = if ($a.name -like 'SHA256SUMS*') { 'SHA256SUMS.txt' } else { $a.name }
             Invoke-WebRequest -Headers ($h + @{ Accept = 'application/octet-stream' }) -Uri $a.url -OutFile "dl/$name"
           }
-          Expand-Archive (Get-Item dl/*-Windows-Setup.zip) -DestinationPath dl
+          Expand-Archive (Get-Item dl/*-Windows-Setup.zip) -DestinationPath dl/zip
           $f = Get-Item dl/*-Windows-Setup.exe
           $sum = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+          if ((Get-FileHash (Get-Item dl/zip/*.exe) -Algorithm SHA256).Hash.ToLower() -ne $sum) { throw 'the zip holds a different installer' }
           if (-not (Select-String -Path dl/SHA256SUMS.txt -Pattern "$sum  $($f.Name)" -SimpleMatch -Quiet)) { throw "fingerprint does not match: $sum" }
           "SETUP=$($f.FullName)" >> $env:GITHUB_ENV
       - name: Microsoft Defender scan
@@ -112,11 +113,14 @@ jobs:
         with: { node-version: 22 }
       - name: Download and compare fingerprints
         run: |
-          gh release download ${TAG:+"$TAG"} --dir dl --pattern "*Mac-${{ matrix.file }}.zip" --pattern 'SHA256SUMS*.txt'
-          cd dl && grep -h "Mac-${{ matrix.file }}.zip" SHA256SUMS*.txt | shasum -a 256 -c -
-      - name: Unpack it and check the signature with Apple's own tool
+          gh release download ${TAG:+"$TAG"} --dir dl --pattern "*Mac-${{ matrix.file }}.dmg" --pattern 'SHA256SUMS*.txt'
+          cd dl && grep -h "Mac-${{ matrix.file }}.dmg" SHA256SUMS*.txt | shasum -a 256 -c -
+      - name: Open it, copy the app out, and check the signature with Apple's own tool
         run: |
-          mkdir app && ditto -x -k dl/*.zip app
+          hdiutil verify dl/*.dmg 2>&1 | tail -1
+          hdiutil attach dl/*.dmg -nobrowse | tail -1
+          [ "$(readlink /Volumes/Chancel/Applications)" = /Applications ]
+          mkdir app && ditto /Volumes/Chancel/Chancel.app app/Chancel.app && hdiutil detach /Volumes/Chancel | tail -1
           if out=$(codesign --verify --deep --strict --verbose=2 app/Chancel.app 2>&1); then r=notice; else r=error; fi
           gate=$(spctl --assess --type execute -vv app/Chancel.app 2>&1 || true)
           echo "$out"; echo "$gate"
