@@ -60,7 +60,7 @@ a:hover { text-decoration-thickness: 2px; }
 .two > div > p { margin-top: 16px; color: var(--soft); }
 .get { list-style: none; border-top: 2px solid var(--ink); }
 .get li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; padding: 24px 20px; border-bottom: 1px solid var(--line); }
-.get li p { color: var(--soft); }
+.get li p { color: var(--soft); } .get li .also { grid-column: 1 / -1; font-size: 15px; }
 .get .btn { min-width: 218px; }
 .get .btn span { font-weight: 400; opacity: .78; font-size: 16px; }
 .get li.yours { background: var(--glow); }
@@ -188,16 +188,16 @@ footer .links { flex-wrap: wrap; }
   <div class="in two">
     <div>
       <h2>Download</h2>
-      <p>Version 1.1.0, 23 December 2026. Free to download, with no account to set up.</p>
+      <p>Version 1.1.1, 23 December 2026. Free to download, with no account to set up.</p>
       <p><b>Which Mac do I have?</b><br>Open the Apple menu and choose About This Mac. If you see M1, M2 or any later M number, pick the Apple chip. If you see Intel, pick Intel.</p>
-      <p><b>Already have Chancel?</b><br>Install the new version the same way. It replaces the old one and keeps your songs and settings. On a Mac, choose Replace when it asks.</p>
+      <p><b>Already have Chancel?</b><br>Download the new version and install it the same way. It replaces the old one and keeps your songs and settings. On a Mac, choose Replace when it asks.</p>
     </div>
     <div>
       <p class="phone" id="phone" hidden>Chancel runs on Windows and Mac computers. Open this page on the computer you’ll use at church to download it.</p>
       <ul class="get">
-        <li data-os="win"><div><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.0/Chancel-1.1.0-Windows-Setup.zip" data-help="windows">Download <span>119 MB</span></a></li>
-        <li data-os="mac"><div><h3>Mac with an Apple chip</h3><p>M1 or later, macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.0/Chancel-1.1.0-Mac-Apple-Silicon.zip" data-help="mac">Download <span>125 MB</span></a></li>
-        <li data-os="mac"><div><h3>Mac with an Intel chip</h3><p>macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.0/Chancel-1.1.0-Mac-Intel.zip" data-help="mac">Download <span>131 MB</span></a></li>
+        <li data-os="win"><div><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.1/Chancel-1.1.1-Windows-Setup.exe" data-help="windows">Download <span>119 MB</span></a><p class="also">If your browser refuses this file, <a href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.1/Chancel-1.1.1-Windows-Setup.zip" data-help="windows">download it in a zip</a> instead.</p></li>
+        <li data-os="mac"><div><h3>Mac with an Apple chip</h3><p>M1 or later, macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.1/Chancel-1.1.1-Mac-Apple-Silicon.dmg" data-help="mac">Download <span>125 MB</span></a></li>
+        <li data-os="mac"><div><h3>Mac with an Intel chip</h3><p>macOS 13 or later</p></div><a class="btn" href="https://github.com/NicholasPoor/Chancel/releases/download/v1.1.1/Chancel-1.1.1-Mac-Intel.dmg" data-help="mac">Download <span>131 MB</span></a></li>
       </ul>
     </div>
   </div>
@@ -211,8 +211,8 @@ footer .links { flex-wrap: wrap; }
       <div id="windows">
         <h3>On Windows</h3>
         <ol>
-          <li>Right-click the zip file you downloaded, choose <b>Extract All</b>, then <b>Extract</b>.</li>
-          <li>Open the installer inside. If you see “Windows protected your PC”, choose <b>More info</b>, then <b>Run anyway</b>.</li>
+          <li>If your browser holds the file back, press <b>Ctrl+J</b> to see your downloads, find Chancel and choose <b>Keep</b>. In Edge, Keep can be behind the three dots.</li>
+          <li>Open the file. If you see “Windows protected your PC”, choose <b>More info</b>, then <b>Run anyway</b>.</li>
           <li>Follow the installer. It doesn’t ask for an administrator password.</li>
         </ol>
         <p class="note">Some Windows 11 computers have Smart App Control switched on. It only allows registered apps, so Chancel can’t be installed on those yet.</p>
@@ -220,8 +220,8 @@ footer .links { flex-wrap: wrap; }
       <div id="mac">
         <h3>On a Mac</h3>
         <ol>
-          <li>Open the zip file, then drag <b>Chancel</b> into your Applications folder.</li>
-          <li>Open Chancel. Your Mac will say it can’t check the app. Choose <b>Done</b> or <b>Cancel</b>, and don’t move it to the Trash.</li>
+          <li>Open the file you downloaded, then drag <b>Chancel</b> onto <b>Applications</b>.</li>
+          <li>Open Chancel from your Applications. Your Mac will say it can’t check the app. Choose <b>Done</b> or <b>Cancel</b>, and don’t move it to the Trash.</li>
           <li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>. Scroll down and choose <b>Open Anyway</b>, then enter your Mac password.</li>
         </ol>
         <p class="note">Open Anyway stays there for about an hour. If it’s gone, open Chancel again and go straight back.</p>
@@ -275,25 +275,24 @@ footer .links { flex-wrap: wrap; }
         <li><b>It works without the internet.</b> There’s one exception, and it’s your choice: if you add a key for the NIV or another online Bible, Chancel asks that Bible service for the verses you look up, and for nothing else. There are no accounts, adverts or usage reports. It doesn’t look for new versions by itself; you’ll find them on this page.</li>
         <li><b>Your songs and media stay with you.</b> They’re kept in Chancel’s own folder on your computer, with older copies of your songs in case something goes wrong. Uninstalling leaves them alone.</li>
         <li><b>Phones and other computers can connect only if you allow it.</b> This is off until you turn it on, and it needs a private link.</li>
-        <li><b>Each download was scanned for viruses.</b> ClamAV checked all three on 22 December 2026, and Microsoft Defender checked the Windows installer. Neither found anything.</li>
-        <li><b>The downloads are tried on real computers.</b> Version 1.1.0 was opened and used on Windows 11 and on a Mac with an Intel chip. The same check on a Mac with an Apple chip is waiting for a free computer.</li>
+        <li><b>Each download was scanned for viruses.</b> ClamAV checked all three on 23 December 2026, and Microsoft Defender checked the Windows installer. Neither found anything.</li>
+        <li><b>The downloads are tried on real computers.</b> Version 1.1.1 was opened and used on Windows 11 and on a Mac with an Intel chip. The same check on a Mac with an Apple chip is waiting for a free computer.</li>
       </ul>
       <details>
         <summary>Check that your download is the real one</summary>
         <p>Each file has its own fingerprint. If yours matches, nobody has changed it.</p>
         <div class="sums">
-          <div><b>Chancel-1.1.0-Windows-Setup.exe, inside the Windows zip</b><code>4b90cffd20af74846f726bb413e4d8577b11573233f0266a92e810f2aa4a3089</code></div>
-          <div><b>Chancel-1.1.0-Mac-Apple-Silicon.zip</b><code>d3f7f7ef19c03227cd5cb1ecae6bf4af34f7d1817cb2e93e3e7b6fe3a918182e</code></div>
-          <div><b>Chancel-1.1.0-Mac-Intel.zip</b><code>42ed8450d843ed4d24b47e817f8c9ee92b77955f4c01a16b425194d884e7720f</code></div>
+          <div><b>Chancel-1.1.1-Windows-Setup.exe</b><code>126367dd7fc282fa73d48227617480503a1b8b64d941313102311b2cc35dc442</code></div>
+          <div><b>Chancel-1.1.1-Mac-Apple-Silicon.dmg</b><code>c41eba68274eadb452d2d44e18962db274533109616376f1e4cbf67c7f538933</code></div>
+          <div><b>Chancel-1.1.1-Mac-Intel.dmg</b><code>8f6284a2cdc25e8fc9d8cf1a5986ac7ffa3497daaf9236fccb2ce1b564b55498</code></div>
         </div>
-        <p>On Windows, open the extracted folder, type <code>cmd</code> in its address bar and press Enter. Then type:<br><code>certutil -hashfile Chancel-1.1.0-Windows-Setup.exe SHA256</code></p>
-        <p>On a Mac, open Terminal and type this, with a space at the end. Then drag the zip file in and press Return:<br><code>shasum -a 256 </code></p>
+        <p>On Windows, open the folder that holds the file, type <code>cmd</code> in its address bar and press Enter. Then type:<br><code>certutil -hashfile Chancel-1.1.1-Windows-Setup.exe SHA256</code></p>
+        <p>On a Mac, open Terminal and type this, with a space at the end. Then drag the file in and press Return:<br><code>shasum -a 256 </code></p>
       </details>
       <div class="try">
         <h3>Before your first service</h3>
         <p>Chancel is new. Set it up on the computer and projector you’ll use, and run through a whole service before you rely on it.</p>
         <p>It doesn’t have NDI or SDI video output, live streaming of its own, or sign-in for SongSelect and Planning Center.</p>
-        <p>In version 1.1.0, recordings made on Windows can come out smaller than full HD and slightly the wrong shape. The next version fixes this.</p>
       </div>
     </div>
   </div>
