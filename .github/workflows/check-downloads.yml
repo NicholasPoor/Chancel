@@ -19,11 +19,14 @@ jobs:
       - name: Check that the release holds the four files and nothing else
         run: |
           names=$(gh release view ${TAG:+"$TAG"} --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); bad=0
-          for want in '-Windows-Setup.zip' '-Mac-Apple-Silicon.zip' '-Mac-Intel.zip' 'SHA256SUMS.txt'; do
+          for want in '-Windows-Setup.zip' '-Mac-Apple-Silicon.zip' '-Mac-Intel.zip'; do
             n=$(echo "$names" | grep -c -- "$want\$" || true)
             if [ "$n" != 1 ]; then echo "::error title=Release files::Expected one file ending in $want, found $n."; bad=1; fi
           done
-          extra=$(echo "$names" | grep -vE -- '(-Windows-Setup\.zip|-Mac-Apple-Silicon\.zip|-Mac-Intel\.zip|^SHA256SUMS\.txt)$' | paste -sd ' ' - || true)
+          # A browser may rename the list of fingerprints, for example to SHA256SUMS.1.txt. What it says is checked below.
+          n=$(echo "$names" | grep -cE -- '^SHA256SUMS[^/]*\.txt$' || true)
+          if [ "$n" != 1 ]; then echo "::error title=Release files::Expected one SHA256SUMS file, found $n."; bad=1; fi
+          extra=$(echo "$names" | grep -vE -- '(-Windows-Setup\.zip|-Mac-Apple-Silicon\.zip|-Mac-Intel\.zip|^SHA256SUMS[^/]*\.txt)$' | paste -sd ' ' - || true)
           if [ -n "$extra" ]; then echo "::error title=Release files::These should not be in the release: $extra"; bad=1; fi
           exit $bad
   windows:
@@ -52,8 +55,9 @@ jobs:
           $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases"
           $rel = Invoke-RestMethod -Headers $h -Uri $(if ($env:TAG) { "$api/tags/$env:TAG" } else { "$api/latest" })
           New-Item -ItemType Directory -Force dl | Out-Null
-          foreach ($a in $rel.assets | Where-Object { $_.name -like '*-Windows-Setup.zip' -or $_.name -eq 'SHA256SUMS.txt' }) {
-            Invoke-WebRequest -Headers ($h + @{ Accept = 'application/octet-stream' }) -Uri $a.url -OutFile "dl/$($a.name)"
+          foreach ($a in $rel.assets | Where-Object { $_.name -like '*-Windows-Setup.zip' -or $_.name -like 'SHA256SUMS*.txt' }) {
+            $name = if ($a.name -like 'SHA256SUMS*') { 'SHA256SUMS.txt' } else { $a.name }
+            Invoke-WebRequest -Headers ($h + @{ Accept = 'application/octet-stream' }) -Uri $a.url -OutFile "dl/$name"
           }
           Expand-Archive (Get-Item dl/*-Windows-Setup.zip) -DestinationPath dl
           $f = Get-Item dl/*-Windows-Setup.exe
@@ -108,8 +112,8 @@ jobs:
         with: { node-version: 22 }
       - name: Download and compare fingerprints
         run: |
-          gh release download ${TAG:+"$TAG"} --dir dl --pattern "*Mac-${{ matrix.file }}.zip" --pattern SHA256SUMS.txt
-          cd dl && grep "Mac-${{ matrix.file }}.zip" SHA256SUMS.txt | shasum -a 256 -c -
+          gh release download ${TAG:+"$TAG"} --dir dl --pattern "*Mac-${{ matrix.file }}.zip" --pattern 'SHA256SUMS*.txt'
+          cd dl && grep -h "Mac-${{ matrix.file }}.zip" SHA256SUMS*.txt | shasum -a 256 -c -
       - name: Unpack it and check the signature with Apple's own tool
         run: |
           mkdir app && ditto -x -k dl/*.zip app
