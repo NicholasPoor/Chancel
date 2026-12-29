@@ -2,7 +2,7 @@
 // node open-app.mjs <path to the app's program file> <a video file>
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 
 const [exe, clip] = process.argv.slice(2).map(f => path.resolve(f)), WIN = process.platform === 'win32', where = process.env.CHECK_NAME || process.platform;
 const DATA = process.env.CHANCEL_DATA || (WIN ? path.join(process.env.APPDATA, 'Chancel') : path.join(os.homedir(), 'Library/Application Support/Chancel'));
@@ -11,14 +11,18 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms)), lines = []; let bad = 
 const ok = (name, pass, seen) => { if (!pass) bad++; const l = `${pass ? 'PASS' : 'FAIL'} ${name}${!pass && seen !== undefined ? ' (saw ' + JSON.stringify(seen) + ')' : ''}`; lines.push(l); console.log(l); };
 const say = (text) => { lines.push('INFO ' + text); console.log('INFO ' + text); };
 let current = null; /* never leave the app running behind this check */
-const finish = () => { if (current && current.exitCode === null) current.kill(); console.log(`::${bad ? 'error' : 'notice'} title=${where}::${lines.join('%0A')}`); process.exit(bad ? 1 : 0); };
+const finish = () => { if (current && current.exitCode === null) current.kill(); console.log(`::${bad ? 'error' : 'notice'} title=${where}::${lines.join('%0A')}`); canva.close(); process.exit(bad ? 1 : 0); };
+
+/* A pretend Canva with a design of three pages: red, green and blue. The real one asks visitors to prove they are people, and that is not this check's job. */
+const canva = http.createServer((q, s) => { if (q.url.startsWith('/tried')) { canva.tried = decodeURIComponent(q.url.split('?')[1] || ''); s.end('ok'); return; } s.setHeader('content-type', 'text/html'); s.end(`<!doctype html><title>Design</title><body style="margin:0;font:700 200px sans-serif;color:#fff"><div id=n style="position:absolute;left:0;bottom:0;font-size:9px"></div><div id=t style="padding:300px"></div><script>let p=1;const d=()=>{document.body.style.background=['#c22','#2a2','#22c'][p-1];t.textContent='Page '+p;n.textContent=p+' / 3'};d();addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&p<3)p++;if(e.key==='ArrowLeft'&&p>1)p--;d()});fetch('/tried?'+typeof window.chancelDesk+typeof window.require)</script>`); });
+await new Promise(r => canva.listen(0, '127.0.0.1', r)); const CANVA = 'http://127.0.0.1:' + canva.address().port;
 
 let port = 9377;
 const isApp = (p) => p.url().startsWith('app://chancel');
 /* The controls are the page that can reach the library; the other windows only show things. */
 async function controls(b) { for (let i = 0; i < 80; i++) { for (const p of b.contexts()[0].pages().filter(isApp)) if (await Promise.race([p.evaluate(() => typeof desk !== 'undefined' && !!desk && desk.role === 'operator').catch(() => false), wait(1500).then(() => false)])) return p; await wait(250); } return null; }
 async function open() {
-  const app = spawn(exe, ['--remote-debugging-port=' + ++port], { env: { ...process.env, CHANCEL_TEST: '1', CHANCEL_TEST_SAVE: SAVES }, stdio: ['ignore', 'pipe', 'pipe'] }); current = app; let out = ''; for (const s of [app.stdout, app.stderr]) s.on('data', d => { out += d; });
+  const app = spawn(exe, ['--remote-debugging-port=' + ++port], { env: { ...process.env, CHANCEL_TEST: '1', CHANCEL_TEST_SAVE: SAVES, CHANCEL_TEST_CANVA: CANVA }, stdio: ['ignore', 'pipe', 'pipe'] }); current = app; let out = ''; for (const s of [app.stdout, app.stderr]) s.on('data', d => { out += d; });
   const t0 = Date.now(); let b; while (!b && Date.now() - t0 < 60000 && app.exitCode === null) { b = await chromium.connectOverCDP('http://127.0.0.1:' + port).catch(() => null); if (!b) await wait(400); }
   if (!b) { ok('the app starts', false, { exit: app.exitCode, signal: app.signalCode, said: out.slice(-700) }); finish(); }
   const w = await controls(b); if (!w) { ok('the window opens', false, b.contexts()[0].pages().map(p => p.url())); finish(); }
@@ -55,6 +59,12 @@ try {
   const online = await w.evaluate(async () => { try { await fetch('https://github.com/'); return true; } catch (e) { return false; } }); ok("the app's pages cannot reach the internet", !online);
   await wait(1500); const lib1 = JSON.parse(fs.readFileSync(path.join(DATA, 'library.json'), 'utf8')); ok('the library is saved in the right folder', Object.keys(lib1.pres).length === 4 && Object.keys(lib1.media).length === 1 && fs.readdirSync(path.join(DATA, 'media')).length === 1);
   ok('no errors inside the app', w.errs.length === 0, w.errs.slice(0, 3));
+
+  /* A Canva design: every page a slide, the page itself live on the audience screen, and no way from Canva's page into the app */
+  const before = await w.evaluate(() => [live.presId, live.idx, live.bgKey]); await w.click('#btnNew'); await w.click('.menu >> text=Canva design…'); await w.fill('#cvLink', 'https://www.canva.com/design/DAcheck12345/tok_12345/view?embed'); await w.fill('#cvName', 'Check design'); await w.click('#cvAdd');
+  const three = await w.waitForFunction(() => { const p = curPres(); return p && p.title === 'Check design' && p.slides.length === 3 && !Canva.scans.size; }, null, { timeout: 60000 }).then(() => true, () => false); ok('a Canva design gets a slide for every page', three, await w.evaluate(() => [curPres() && curPres().slides.length, document.querySelector('#canvaNote').textContent]));
+  await w.click('#slides .slide[data-i="2"]').catch(() => {}); const see = () => aud.evaluate(() => { const b = [...document.querySelectorAll('.cx-canva')].pop(), v = b && b.querySelector('video'); if (!v || v.readyState < 2 || v.style.opacity !== '1') return null; const c = document.createElement('canvas'); c.width = 16; c.height = 9; const x = c.getContext('2d'); x.drawImage(v, 0, 0, 16, 9); return [v.videoWidth, v.videoHeight, ...x.getImageData(14, 1, 1, 1).data].slice(0, 5); }).catch(() => null); let sight = null; for (let i = 0; i < 100 && !(sight && sight[4] > 150 && sight[2] < 90); i++) { await wait(300); sight = await see(); } ok('its third page is live for the audience, in full HD', !!sight && sight[0] === 1920 && sight[1] === 1080 && sight[4] > 150 && sight[2] < 90, sight);
+  ok("Canva's page has no way into the app", canva.tried === 'undefinedundefined', canva.tried); await w.evaluate(async ([id, i, bg]) => { const m = [...lib.media.values()].find(x => x.type === 'canva'); if (m) deleteMedia(m); for (const p of [...lib.pres.values()]) if (p.kind === 'canva') deletePres(p.id); if (id) trigger(id, i); setLiveBg(bg); }, before); await wait(800);
 
   /* The controls stop working in the middle of a service: they must come back by themselves, with the same slide. */
   const was = await w.evaluate(() => [livePres().title, live.idx, live.bgKey]); cdp.send('Page.crash').catch(() => {}); await wait(4000); const b2 = await chromium.connectOverCDP('http://127.0.0.1:' + port), w2 = await controls(b2); const now = w2 && await w2.waitForFunction(() => Store.loaded && live.presId && [livePres().title, live.idx, live.bgKey], null, { timeout: 20000 }).then(h => h.jsonValue(), () => null); ok('after a crash the controls come back with the same slide', JSON.stringify(now) === JSON.stringify(was), [was, now]);
