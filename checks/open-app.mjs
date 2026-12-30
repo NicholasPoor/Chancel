@@ -60,6 +60,13 @@ try {
   await wait(1500); const lib1 = JSON.parse(fs.readFileSync(path.join(DATA, 'library.json'), 'utf8')); ok('the library is saved in the right folder', Object.keys(lib1.pres).length === 4 && Object.keys(lib1.media).length === 1 && fs.readdirSync(path.join(DATA, 'media')).length === 1);
   ok('no errors inside the app', w.errs.length === 0, w.errs.slice(0, 3));
 
+  /* A ProRes MOV, which the built-in player can't play: Chancel makes a copy that does (from version 1.3) */
+  if (await w.evaluate(() => typeof playable === 'function')) {
+    const T = Date.now(); await cdp.send('DOM.setFileInputFiles', { nodeId, files: [path.join(path.dirname(clip), 'prores.mov')] }); const made = await w.waitForFunction(() => { const m = [...lib.media.values()].find(x => x.name === 'prores'); return m && !m.pending && m.made > 0 && m.storage === 'disk'; }, null, { timeout: 60000 }).then(() => true, () => false); ok('a ProRes MOV is made ready to play', made); if (made) say(`the MOV of 2 seconds was ready after ${((Date.now() - T) / 1000).toFixed(1)} s`);
+    const r = made && await w.evaluate(async () => { const m = [...lib.media.values()].find(x => x.name === 'prores'), v = document.createElement('video'); v.muted = true; v.src = mediaUrl(m); await v.play().catch(() => {}); await new Promise(q => setTimeout(q, 1200)); const o = [v.videoWidth, v.videoHeight, v.currentTime > .3, v.webkitAudioDecodedByteCount > 0]; v.removeAttribute('src'); v.load(); return o; }); ok('it plays with picture and sound', JSON.stringify(r) === '[640,360,true,true]', r);
+    await w.evaluate(() => { const m = [...lib.media.values()].find(x => x.name === 'prores'); if (m) deleteMedia(m); }); await wait(800);
+  }
+
   /* A Canva design: every page a slide, the page itself live on the audience screen, and no way from Canva's page into the app */
   const before = await w.evaluate(() => [live.presId, live.idx, live.bgKey]); await w.click('#btnNew'); await w.click('.menu >> text=Canva design…'); await w.fill('#cvLink', 'https://www.canva.com/design/DAcheck12345/tok_12345/view?embed'); await w.fill('#cvName', 'Check design'); await w.click('#cvAdd');
   const three = await w.waitForFunction(() => { const p = curPres(); return p && p.title === 'Check design' && p.slides.length === 3 && !Canva.scans.size; }, null, { timeout: 60000 }).then(() => true, () => false); ok('a Canva design gets a slide for every page', three, await w.evaluate(() => [curPres() && curPres().slides.length, document.querySelector('#canvaNote').textContent]));
