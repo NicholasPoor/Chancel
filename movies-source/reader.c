@@ -138,3 +138,19 @@ EMSCRIPTEN_KEEPALIVE int cx_add(uint8_t *d, int n, double t, double dur, int key
 EMSCRIPTEN_KEEPALIVE int cx_end(void) { if (audio(-1) < 0) return -1; int r = av_write_trailer(of); avio_flush(of->pb); return r; }
 EMSCRIPTEN_KEEPALIVE int cx_width(void) { return W; }
 EMSCRIPTEN_KEEPALIVE int cx_height(void) { return H; }
+
+/* ---- Live streaming: sound as it comes in, 1024 samples at a time, left and right, to AAC ---- */
+static AVCodecContext *sc; static AVFrame *sf; static AVPacket *sp; static int64_t spts;
+EMSCRIPTEN_KEEPALIVE int cx_aac_open(int rate, int bits) {
+  const AVCodec *c = avcodec_find_encoder(AV_CODEC_ID_AAC); if (!c || !(sc = avcodec_alloc_context3(c))) return -1;
+  sc->sample_rate = rate; sc->sample_fmt = AV_SAMPLE_FMT_FLTP; sc->bit_rate = bits; sc->time_base = (AVRational){1, rate}; sc->flags |= AV_CODEC_FLAG_GLOBAL_HEADER; av_channel_layout_default(&sc->ch_layout, 2);
+  if (avcodec_open2(sc, c, NULL) < 0 || sc->frame_size != 1024 || !(sf = av_frame_alloc()) || !(sp = av_packet_alloc())) return -1;
+  sf->nb_samples = 1024; sf->format = sc->sample_fmt; sf->sample_rate = rate; if (av_channel_layout_copy(&sf->ch_layout, &sc->ch_layout) < 0 || av_frame_get_buffer(sf, 0) < 0) return -1; spts = 0; return sc->extradata_size;
+}
+EMSCRIPTEN_KEEPALIVE uint8_t *cx_aac_head(void) { return sc->extradata; }
+/* Gives a piece of AAC, or nothing yet: the first one comes a moment later. */
+EMSCRIPTEN_KEEPALIVE uint8_t *cx_aac(const float *l, const float *r) {
+  av_packet_unref(sp); if (av_frame_make_writable(sf) < 0) return NULL; for (int i = 0; i < 1024; i++) { float a = l[i], b = r[i]; ((float *)sf->data[0])[i] = a > 1 ? 1 : a < -1 ? -1 : a == a ? a : 0; ((float *)sf->data[1])[i] = b > 1 ? 1 : b < -1 ? -1 : b == b ? b : 0; }
+  sf->pts = spts; spts += 1024; if (avcodec_send_frame(sc, sf) < 0) return NULL; return avcodec_receive_packet(sc, sp) < 0 ? NULL : sp->data;
+}
+EMSCRIPTEN_KEEPALIVE int cx_aac_len(void) { return sp->size; }
